@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carbon Calculator — how much CO2 does your website produce?</title>
+  <meta name="description" content="Estimate the carbon emissions of any website using the Sustainable Web Design model." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">🌍 Digital carbon footprint</p>
+      <h1>How much CO<sub>2</sub> does your website produce?</h1>
+      <p class="lede">
+        Every website you visit produces CO2 emissions from the electricity it takes to
+        transfer data, run the servers and power the visitor's device. Enter a URL below
+        to find out.
+      </p>
+
+      <form id="analyze-form" class="url-form" autocomplete="off">
+        <input
+          id="url-input"
+          name="url"
+          type="text"
+          inputmode="url"
+          placeholder="yourwebsite.com"
+          required
+        />
+        <button type="submit" id="submit-btn">Test website</button>
+      </form>
+      <p class="hint" id="form-hint">e.g. wikipedia.org, github.com, apple.com</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="loading" class="state hidden">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading the page in a real browser and measuring what gets downloaded…</p>
+    </section>
+
+    <section id="error" class="state hidden">
+      <p class="error-msg" id="error-msg"></p>
+    </section>
+
+    <section id="results" class="results hidden">
+      <div class="result-top">
+        <div class="grade-badge" id="grade-badge">A+</div>
+        <div class="headline">
+          <div class="grams" id="grams-value">0<span>g</span></div>
+          <p class="grams-caption">of CO<sub>2</sub> produced every time someone visits this page</p>
+          <p class="rating-desc" id="rating-desc"></p>
+        </div>
+      </div>
+
+      <div class="rating-slider" id="rating-slider">
+        <div class="rating-slider__track">
+          <div class="rating-slider__band" data-grade="A+" style="left:0%;width:5%"></div>
+          <div class="rating-slider__band" data-grade="A" style="left:5%;width:5%"></div>
+          <div class="rating-slider__band" data-grade="B" style="left:10%;width:10%"></div>
+          <div class="rating-slider__band" data-grade="C" style="left:20%;width:10%"></div>
+          <div class="rating-slider__band" data-grade="D" style="left:30%;width:10%"></div>
+          <div class="rating-slider__band" data-grade="E" style="left:40%;width:10%"></div>
+          <div class="rating-slider__band" data-grade="F" style="left:50%;width:50%"></div>
+          <div class="rating-slider__marker" id="rating-marker" style="left:0%">
+            <span id="rating-marker-label"></span>
+          </div>
+        </div>
+        <div class="rating-slider__labels">
+          <span style="left:2.5%">A+</span><span style="left:7.5%">A</span><span style="left:15%">B</span><span style="left:25%">C</span><span style="left:35%">D</span><span style="left:45%">E</span><span style="left:75%">F</span>
+        </div>
+        <p class="fineprint">Position is this page's estimated percentile among all web pages tested — cleanest on the left, dirtiest on the right.</p>
+      </div>
+
+      <div class="hosting-banner" id="hosting-banner">
+        <span id="hosting-icon">🔌</span>
+        <span id="hosting-text">Checking hosting…</span>
+      </div>
+      <p class="hosting-savings hidden" id="hosting-savings"></p>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <span class="stat-label">Page weight</span>
+          <span class="stat-value" id="stat-weight">–</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Requests</span>
+          <span class="stat-value" id="stat-requests">–</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Per full pageview (uncached)</span>
+          <span class="stat-value" id="stat-per-load">–</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Per visit (avg. incl. repeat visitors)</span>
+          <span class="stat-value" id="stat-per-visit">–</span>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <h3>Where the emissions come from</h3>
+        <div class="bar" id="breakdown-bar"></div>
+        <div class="bar-legend" id="breakdown-legend"></div>
+      </div>
+
+      <div class="recommendations">
+        <h3>How to reduce this page's carbon footprint</h3>
+        <p class="recommendations-intro">Based on what we measured for this specific page, in rough order of impact:</p>
+        <ul class="checklist" id="recommendations-list"></ul>
+      </div>
+
+      <div class="annual">
+        <h3>Yearly footprint — the negative impact, made tangible</h3>
+        <label class="visits-label">
+          Assuming
+          <input type="number" id="monthly-visits" value="10000" min="1" step="1" />
+          page views per month:
+        </label>
+        <div class="annual-stats">
+          <div>
+            <strong id="annual-kg">–</strong>
+            <span>kg CO2 / year</span>
+          </div>
+          <div>
+            <strong id="annual-trees">–</strong>
+            <span>mature trees needed for a year to absorb it *</span>
+          </div>
+          <div>
+            <strong id="annual-tea">–</strong>
+            <span>cups of tea boiled, same CO2 *</span>
+          </div>
+          <div>
+            <strong id="annual-phone">–</strong>
+            <span>smartphone full charges, same CO2 *</span>
+          </div>
+          <div>
+            <strong id="annual-ev">–</strong>
+            <span>km driven in an electric car, same energy *</span>
+          </div>
+          <div>
+            <strong id="annual-bubbles">–</strong>
+            <span>bubbles of CO2 gas released *</span>
+          </div>
+        </div>
+        <p class="fineprint">* Rough, illustrative equivalents (≈21kg CO2/tree/year, ≈30Wh/cup of tea, ≈13Wh/phone charge, ≈180Wh/km for an EV, ideal-gas volume for bubbles) — for context only, not part of the core emissions model.</p>
+      </div>
+    </section>
+
+    <section class="how-it-works">
+      <h2>How is this calculated?</h2>
+      <p>
+        This uses the open, published <strong>Sustainable Web Design model (v4)</strong>,
+        run through the official
+        <a href="https://www.npmjs.com/package/@tgwf/co2" target="_blank" rel="noopener">CO2.js</a>
+        library from the Green Web Foundation.
+      </p>
+      <ol>
+        <li>
+          <strong>Measure the data transfer.</strong> We load the page in a real headless
+          browser and record the actual number of bytes sent over the network for the
+          HTML, CSS, JavaScript, images, fonts and XHR requests — exactly what a visitor's
+          browser would download.
+        </li>
+        <li>
+          <strong>Check the hosting.</strong> We query the Green Web Foundation's public
+          Green Check API to see if the site's host runs on renewable / verified green
+          energy. Green hosting removes the data-centre operational emissions.
+        </li>
+        <li>
+          <strong>Split energy across the system.</strong> The model allocates energy use
+          across three segments — data centre, network, and end-user device — plus the
+          embodied (manufacturing) energy of the hardware involved, using fixed kWh/GB
+          figures from the model.
+        </li>
+        <li>
+          <strong>Apply carbon intensity.</strong> Energy is converted into grams of CO2
+          using a global average grid intensity of <strong>494 gCO2/kWh</strong>, or a
+          renewables figure of <strong>50 gCO2/kWh</strong> for the data-centre segment on
+          green hosts.
+        </li>
+        <li>
+          <strong>Weight by visitor type.</strong> A realistic "per visit" figure also
+          accounts for the fact that ~75% of visits are new/uncached and ~25% are
+          returning visitors who only re-download ~2% of the page from cache.
+        </li>
+      </ol>
+      <p class="fineprint">
+        This is an independent implementation for educational purposes, and is not
+        affiliated with or endorsed by the Green Web Foundation. It uses their
+        open-source model and library.
+      </p>
+    </section>
+
+    <section class="general-tips">
+      <h2>General checklist to reduce any website's carbon footprint</h2>
+      <p>Beyond the page-specific recommendations above, these are the categories that move the needle for most sites, tied to where emissions come from in the model above.</p>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <h4>🌱 Hosting &amp; infrastructure</h4>
+          <ul>
+            <li>Host on a provider verified by the <a href="https://www.thegreenwebfoundation.org/green-web-check/" target="_blank" rel="noopener">Green Web Foundation's Green Check</a></li>
+            <li>Use a CDN so data travels a shorter physical distance to visitors</li>
+            <li>Enable HTTP caching headers so repeat visits re-download less</li>
+            <li>Turn off/scale down unused staging environments and servers</li>
+          </ul>
+        </div>
+        <div class="tip-card">
+          <h4>📦 Page weight &amp; network</h4>
+          <ul>
+            <li>Compress and resize images; serve modern formats (WebP/AVIF)</li>
+            <li>Lazy-load images and video below the fold</li>
+            <li>Minify and compress CSS/JS (gzip or Brotli)</li>
+            <li>Audit and remove unused fonts, libraries, and CSS</li>
+            <li>Avoid autoplay video and large hero background videos</li>
+          </ul>
+        </div>
+        <div class="tip-card">
+          <h4>⚙️ JavaScript &amp; device load</h4>
+          <ul>
+            <li>Defer or remove non-critical JavaScript</li>
+            <li>Audit third-party scripts — ads, trackers, chat widgets, embeds</li>
+            <li>Avoid heavy client-side frameworks for mostly-static content</li>
+            <li>Limit animations and effects that keep the CPU/GPU busy</li>
+          </ul>
+        </div>
+        <div class="tip-card">
+          <h4>🔁 Requests &amp; architecture</h4>
+          <ul>
+            <li>Bundle small files and sprite/inline small icons</li>
+            <li>Reduce redirects and unnecessary API round-trips</li>
+            <li>Paginate or lazy-load long lists instead of loading everything upfront</li>
+            <li>Re-test regularly — carbon footprint drifts as content and scripts get added</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built with the open-source <a href="https://sustainablewebdesign.org/" target="_blank" rel="noopener">Sustainable Web Design model</a>.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
